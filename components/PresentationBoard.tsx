@@ -78,7 +78,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
         @media print {
           @page {
             size: A3 landscape;
-            margin: 5mm 10mm;
+            margin: 24mm 10mm 5mm 10mm;
           }
           html, body {
             margin: 0 !important;
@@ -245,27 +245,27 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                             {/* Details */}
                             <div className="p-1.5 flex flex-col justify-between flex-1">
                               <div>
-                                <div className="text-[#0071E3] font-bold text-[8px] print:text-[10px] leading-none mb-0.5 tracking-tight uppercase">{door.roomName}</div>
+                                <div className="text-[#0071E3] font-bold text-[7px] print:text-[9px] leading-none mb-0.5 tracking-tight uppercase">{door.roomName}</div>
                                 <div className="flex items-baseline mb-0.5 overflow-hidden">
-                                  <h3 className="min-w-[64px] print:min-w-[72px] shrink-0 pr-1 font-bold text-black text-[10px] print:text-[12px] tracking-tight leading-tight whitespace-nowrap">
+                                  <h3 className="min-w-[60px] print:min-w-[68px] shrink-0 pr-1 font-bold text-black text-[9px] print:text-[11px] tracking-tight leading-tight whitespace-nowrap">
                                     {door.type}
                                   </h3>
                                   {door.hangingSide && door.hangingSide !== 'なし' && (
-                                    <span className="min-w-0 font-medium text-black text-[9px] print:text-[11px] tracking-tight leading-tight whitespace-nowrap truncate">
+                                    <span className="min-w-0 font-medium text-black text-[8px] print:text-[10px] tracking-tight leading-tight whitespace-nowrap truncate">
                                       {door.hangingSide}
                                     </span>
                                   )}
                                 </div>
                                 <div className="flex items-center mb-1 overflow-hidden">
-                                  <div className="basis-[64px] print:basis-[72px] min-w-0 shrink grow-0" />
-                                  <p className={`grow shrink-0 basis-auto max-w-full whitespace-nowrap truncate text-[9px] print:text-[11px] leading-tight tracking-tight ${isDesignHighlighted ? 'text-red-600 font-bold' : 'text-black font-medium'}`}>
+                                  <div className="basis-[60px] print:basis-[68px] min-w-0 shrink grow-0" />
+                                  <p className={`grow shrink-0 basis-auto max-w-full whitespace-nowrap truncate text-[8px] print:text-[10px] leading-tight tracking-tight ${isDesignHighlighted ? 'text-red-600 font-bold' : 'text-black font-medium'}`}>
                                     {door.design}
                                   </p>
                                 </div>
-                                <div className="flex flex-col gap-y-0.5 text-[8px] print:text-[10px] font-medium text-black tracking-tight">
+                                <div className="flex flex-col gap-y-0.5 text-[7px] print:text-[9px] font-medium text-black tracking-tight">
                                   <div className="flex items-center overflow-hidden">
-                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">サイズ</div>
-                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] text-left text-black font-bold text-[10px] print:text-[12px] leading-tight whitespace-nowrap truncate">
+                                    <div className="basis-[60px] print:basis-[68px] min-w-[32px] print:min-w-[40px] shrink grow-0 whitespace-nowrap pr-1">サイズ</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-32px)] print:max-w-[calc(100%-40px)] text-left text-black font-bold text-[9px] print:text-[11px] leading-tight whitespace-nowrap truncate">
                                       {door.width === '特寸' ? (
                                         <span className="text-red-600 font-bold">特寸 {door.customWidth}</span>
                                       ) : (
@@ -281,9 +281,9 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                   </div>
                                   
                                   <div className="flex items-center overflow-hidden">
-                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">扉カラー</div>
-                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] flex items-center justify-between gap-1 overflow-hidden">
-                                      <span className={`text-[9px] print:text-[11px] font-bold leading-tight whitespace-nowrap truncate ${isDoorColorHighlighted ? 'text-red-600' : 'text-black'}`}>{door.doorColor}</span>
+                                    <div className="basis-[60px] print:basis-[68px] min-w-[32px] print:min-w-[40px] shrink grow-0 whitespace-nowrap pr-1">扉カラー</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-32px)] print:max-w-[calc(100%-40px)] flex items-center justify-between gap-1 overflow-hidden">
+                                      <span className={`text-[8px] print:text-[10px] font-bold leading-tight whitespace-nowrap truncate ${isDoorColorHighlighted ? 'text-red-600' : 'text-black'}`}>{door.doorColor}</span>
                                       <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white">
                                         {COLOR_IMAGES[door.doorColor] ? (
                                           <img src={COLOR_IMAGES[door.doorColor]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -295,9 +295,9 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                   </div>
 
                                   <div className="flex items-center overflow-hidden">
-                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">枠カラー</div>
-                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] flex items-center justify-between gap-1 overflow-hidden">
-                                      <span className={`text-[9px] print:text-[11px] font-bold leading-tight whitespace-nowrap truncate ${isFrameColorHighlighted ? 'text-red-600' : 'text-black'}`}>{door.frameColor}</span>
+                                    <div className="basis-[60px] print:basis-[68px] min-w-[32px] print:min-w-[40px] shrink grow-0 whitespace-nowrap pr-1">枠カラー</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-32px)] print:max-w-[calc(100%-40px)] flex items-center justify-between gap-1 overflow-hidden">
+                                      <span className={`text-[8px] print:text-[10px] font-bold leading-tight whitespace-nowrap truncate ${isFrameColorHighlighted ? 'text-red-600' : 'text-black'}`}>{door.frameColor}</span>
                                       <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white">
                                         {COLOR_IMAGES[door.frameColor] ? (
                                           <img src={COLOR_IMAGES[door.frameColor]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -309,9 +309,9 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                   </div>
 
                                   <div className="flex items-center overflow-hidden">
-                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">ハンドル</div>
-                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] flex items-center justify-between gap-1 overflow-hidden">
-                                      <span className={`text-[9px] print:text-[11px] font-bold leading-tight whitespace-nowrap truncate ${isHandleColorHighlighted ? 'text-red-600' : 'text-black'}`}>{handleColorName}</span>
+                                    <div className="basis-[60px] print:basis-[68px] min-w-[32px] print:min-w-[40px] shrink grow-0 whitespace-nowrap pr-1">ハンドル</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-32px)] print:max-w-[calc(100%-40px)] flex items-center justify-between gap-1 overflow-hidden">
+                                      <span className={`text-[8px] print:text-[10px] font-bold leading-tight whitespace-nowrap truncate ${isHandleColorHighlighted ? 'text-red-600' : 'text-black'}`}>{handleColorName}</span>
                                       {handleSwatchColor && (
                                         <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0" style={{ backgroundColor: handleSwatchColor }}></div>
                                       )}
@@ -319,7 +319,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                   </div>
                                 </div>
                                 {door.remarks && (
-                                  <p className="text-[8px] print:text-[10px] font-bold text-red-600 leading-tight mt-1 border-t border-black pt-1">
+                                  <p className="text-[7px] print:text-[9px] font-bold text-red-600 leading-tight mt-1 border-t border-black pt-1">
                                     {door.remarks}
                                   </p>
                                 )}
