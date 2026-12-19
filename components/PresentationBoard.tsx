@@ -73,14 +73,18 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
   }, [order.doors]);
 
   return (
-    <div className="fixed inset-0 z-[600] bg-black/10 backdrop-blur-xl overflow-y-auto p-4 md:p-12 print:static print:p-0 print:bg-white print:overflow-visible">
+    <div className="fixed inset-0 z-[600] bg-black/10 backdrop-blur-xl overflow-y-auto p-4 md:p-12 print:static print:h-auto print:p-0 print:bg-white print:overflow-visible">
       <style>{`
         @media print {
           @page {
             size: A3 landscape;
             margin: 5mm 10mm;
           }
-          body {
+          html, body {
+            margin: 0 !important;
+            padding: 0 !important;
+            height: auto !important;
+            overflow: visible !important;
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
             background-color: white !important;
