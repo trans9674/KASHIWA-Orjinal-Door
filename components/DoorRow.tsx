@@ -16,6 +16,8 @@ interface DoorRowProps {
   onShowHandleImage: () => void;
   siteName: string;
   priceList: PriceRecord[];
+  otherUsedWdNumbers: string[];
+  totalDoors: number;
 }
 
 // 枠オプションの吹き出しを表示する部屋名のリスト
@@ -29,8 +31,26 @@ export const DoorRow: React.FC<DoorRowProps> = ({
   initialSettings, 
   onShowHandleImage,
   siteName,
-  priceList
+  priceList,
+  otherUsedWdNumbers,
+  totalDoors
 }) => {
+  const currentWd = door.wdNumber || `WD${index + 1}`;
+  const availableWdNumbers = (() => {
+    const otherUsedSet = new Set(otherUsedWdNumbers);
+    const maxWd = Math.max(99, totalDoors + 20);
+    const list: string[] = [];
+    for (let n = 1; n <= maxWd; n++) {
+      const label = `WD${n}`;
+      if (label === currentWd || !otherUsedSet.has(label)) {
+        list.push(label);
+      }
+    }
+    if (!list.includes(currentWd)) {
+      list.unshift(currentWd);
+    }
+    return list;
+  })();
   const [isCustomSizeInfoOpen, setIsCustomSizeInfoOpen] = useState(false);
   const [isFrameOptionOpen, setIsFrameOptionOpen] = useState(false);
   const [isBubbleVisible, setIsBubbleVisible] = useState(false);
@@ -235,7 +255,7 @@ export const DoorRow: React.FC<DoorRowProps> = ({
   const handleOpenDetails = () => {
     const finalUrl = resolveDoorDrawingUrl(door, priceList);
     const isPdf = finalUrl.toLowerCase().endsWith('.pdf');
-    const wdText = `WD-${index + 1}`;
+    const wdText = currentWd;
     
     const widthHtml = door.width === '特寸' 
       ? `<span style="color: #ef4444; font-weight: bold;">${door.customWidth}㎜特寸</span>` 
@@ -437,7 +457,19 @@ export const DoorRow: React.FC<DoorRowProps> = ({
 
   return (
     <tr className="border-b border-[#E5E5E7] hover:bg-black/[0.01] transition-colors text-[11px]">
-      <td className="p-3 font-medium text-[#86868B] text-center border-r border-[#E5E5E7] bg-[#F5F5F7]/30">WD{index + 1}</td>
+      <td className="p-3 font-medium text-[#86868B] text-center border-r border-[#E5E5E7] bg-[#F5F5F7]/30">{index + 1}</td>
+      <td className="p-1.5 border-r border-[#E5E5E7]">
+        <select
+          name="wdNumber"
+          value={currentWd}
+          onChange={handleChange}
+          className="w-full min-w-[82px] border border-[#E5E5E7] rounded-md pl-2 pr-1 py-1 h-8 font-semibold text-[#1D1D1F] focus:ring-1 focus:ring-[#0071E3] outline-none bg-white"
+        >
+          {availableWdNumbers.map(wd => (
+            <option key={wd} value={wd}>{wd}</option>
+          ))}
+        </select>
+      </td>
       <td className="p-1.5">
         <input 
           type="text" 
@@ -471,21 +503,21 @@ export const DoorRow: React.FC<DoorRowProps> = ({
         </select>
       </td>
       <td className="p-1.5">
-        <div className="flex flex-col gap-1.5 min-w-[70px]">
-          <select name="width" value={door.width} onChange={handleChange} className={`w-full border rounded-md px-2 py-1 h-8 focus:ring-1 focus:ring-[#0071E3] outline-none transition-all ${getTailwindHighlight(isWidthHighlighted)}`}>
+        <div className="flex flex-col gap-1.5 min-w-[62px]">
+          <select name="width" value={door.width} onChange={handleChange} className={`w-full border rounded-md px-1 py-1 h-8 focus:ring-1 focus:ring-[#0071E3] outline-none transition-all ${getTailwindHighlight(isWidthHighlighted)}`}>
             {availableWidths.map(w => <option key={w} value={w}>{w === '特寸' ? '特寸' : w}</option>)}
           </select>
           {door.width === '特寸' && (
             <div className="flex items-center gap-1 text-[#D32F2F] font-semibold">
-              <input type="number" name="customWidth" value={door.customWidth} onChange={handleChange} className="w-full border border-[#D32F2F]/30 rounded-md px-2 h-7 bg-white text-sm outline-none focus:ring-1 focus:ring-[#D32F2F]" />
+              <input type="number" name="customWidth" value={door.customWidth} onChange={handleChange} className="w-full border border-[#D32F2F]/30 rounded-md px-1.5 h-7 bg-white text-sm outline-none focus:ring-1 focus:ring-[#D32F2F]" />
               <span className="text-[10px]">㎜</span>
             </div>
           )}
         </div>
       </td>
       <td className="p-1.5">
-        <div className="flex flex-col gap-1.5 min-w-[70px]">
-          <select name="height" value={door.height} onChange={handleChange} className={`w-full border rounded-md px-2 py-1 h-8 focus:ring-1 focus:ring-[#0071E3] outline-none transition-all ${getTailwindHighlight(isHeightHighlighted)}`}>
+        <div className="flex flex-col gap-1.5 min-w-[62px]">
+          <select name="height" value={door.height} onChange={handleChange} className={`w-full border rounded-md px-1 py-1 h-8 focus:ring-1 focus:ring-[#0071E3] outline-none transition-all ${getTailwindHighlight(isHeightHighlighted)}`}>
             {availableHeights.map(h => <option key={h} value={h}>{h === '特寸' ? '特寸' : h.replace('H', '')}</option>)}
           </select>
           {door.height === '特寸' && (
@@ -538,7 +570,7 @@ export const DoorRow: React.FC<DoorRowProps> = ({
                <div className="flex justify-between items-center mb-8 border-b border-[#E5E5E7] pb-6">
                   <div>
                     <span className="font-bold text-[#1D1D1F] text-xl tracking-tight">枠オプション設定</span>
-                    <span className="text-[#86868B] text-sm ml-4 font-medium">WD{index + 1} / {door.type}</span>
+                    <span className="text-[#86868B] text-sm ml-4 font-medium">{currentWd} / {door.type}</span>
                   </div>
                   <button onClick={() => setIsFrameOptionOpen(false)} className="text-[#86868B] hover:text-[#1D1D1F] rounded-full p-2 hover:bg-[#F5F5F7] transition-all">
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>

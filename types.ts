@@ -43,6 +43,7 @@ export interface PriceRecord {
 
 export interface DoorItem {
   id: string;
+  wdNumber?: string;
   roomName: string;
   type: string;
   design: string;

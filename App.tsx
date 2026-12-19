@@ -92,7 +92,8 @@ const createDoorOverlayImage = async (door: DoorItem, index: number, siteName: s
     ctx.font = 'bold 24px "Noto Sans JP", sans-serif';
     ctx.fillStyle = '#1d4ed8';
     ctx.textAlign = 'center';
-    ctx.fillText(`WD-${index+1}`, wdX + wdW/2, wdY + wdH/2 + 2);
+    const wdLabel = door.wdNumber || `WD${index + 1}`;
+    ctx.fillText(wdLabel, wdX + wdW/2, wdY + wdH/2 + 2);
     
     // --- Details Box (右側) ---
     // 幅を30%縮小: 1180 * 0.7 = 826 -> 790 (余白調整)
@@ -674,6 +675,7 @@ const App: React.FC = () => {
       }),
       doors: [{
         id: generateId(),
+        wdNumber: 'WD1',
         roomName: '',
         type: defaultType,
         design: defaultDesign,
@@ -695,6 +697,15 @@ const App: React.FC = () => {
     setIsModalOpen(false);
   };
 
+  const getNextAvailableWdNumber = (existingDoors: DoorItem[]): string => {
+    const used = new Set(existingDoors.map((d, idx) => d.wdNumber || `WD${idx + 1}`));
+    let num = 1;
+    while (used.has(`WD${num}`)) {
+      num++;
+    }
+    return `WD${num}`;
+  };
+
   const addDoorRow = () => {
     const defaultType = DoorType.Hinged;
     const defaultSpec = DOOR_SPEC_MASTER[defaultType];
@@ -705,6 +716,7 @@ const App: React.FC = () => {
       ...prev,
       doors: [...prev.doors, {
         id: generateId(),
+        wdNumber: getNextAvailableWdNumber(prev.doors),
         roomName: '',
         type: defaultType,
         design: defaultDesign,
@@ -1233,7 +1245,18 @@ const App: React.FC = () => {
 
   const processOrderJson = useCallback((json: any) => {
     if (json && typeof json === 'object' && json.customerInfo && json.doors) {
-      setOrder(json as OrderState);
+      const usedWds = new Set<string>(
+        (json.doors as DoorItem[]).map(d => d.wdNumber).filter((w): w is string => Boolean(w))
+      );
+      const normalizedDoors = (json.doors as DoorItem[]).map(d => {
+        if (d.wdNumber) return d;
+        let num = 1;
+        while (usedWds.has(`WD${num}`)) num++;
+        const assigned = `WD${num}`;
+        usedWds.add(assigned);
+        return { ...d, wdNumber: assigned };
+      });
+      setOrder({ ...json, doors: normalizedDoors } as OrderState);
       
       // Restore addressPart (prefecture/detail)
       if (json.customerInfo.address) {
@@ -1429,6 +1452,7 @@ const App: React.FC = () => {
           storageTypes={storageTypes}
           handleMaster={handleMaster}
           baseboardMaster={baseboardMaster}
+          initialSettings={initialSettings}
           showPrices={showPbPrices}
           setShowPrices={setShowPbPrices}
           onClose={() => setIsPbModalOpen(false)}
@@ -1839,7 +1863,7 @@ const App: React.FC = () => {
                           return (
                             <React.Fragment key={door.id}>
                               <tr className="border-b border-[#E5E5E7] break-inside-avoid page-break-inside-avoid hover:bg-[#F5F5F7]/30 transition-all">
-                                  <td className="py-3 px-3 align-top font-mono text-[#86868B]">WD{idx+1}</td>
+                                  <td className="py-3 px-3 align-top font-mono text-[#86868B]">{door.wdNumber || `WD${idx+1}`}</td>
                                   <td className="py-3 align-top">
                                     <div className="font-bold text-sm tracking-tight">{door.type} {door.roomName}</div>
                                     <div className="text-[10px] text-[#86868B] mt-1 flex flex-wrap gap-x-4 gap-y-0.5 leading-relaxed font-medium">
@@ -2492,15 +2516,16 @@ const App: React.FC = () => {
         </div>
 
         <div className="mb-12 overflow-x-auto rounded-xl border border-[#E5E5E7] shadow-sm">
-          <table className="w-full border-collapse min-w-[1300px] bg-white">
+          <table className="w-full border-collapse min-w-[1380px] bg-white">
             <thead className="bg-[#F5F5F7] text-[#86868B] text-[10px] uppercase font-semibold text-center border-b border-[#E5E5E7]">
               <tr>
                 <th className="p-3 w-12 border-r border-[#E5E5E7]">No.</th>
+                <th className="w-[96px] min-w-[96px] border-r border-[#E5E5E7]">WD番号</th>
                 <th className="w-[106px] border-r border-[#E5E5E7]">部屋名</th>
                 <th className="w-[218px] border-r border-[#E5E5E7]">建具種類</th>
                 <th className="w-[186px] border-r border-[#E5E5E7]">デザイン</th>
-                <th className="w-[55px] border-r border-[#E5E5E7]">幅</th>
-                <th className="w-[55px]">高さ</th>
+                <th className="w-[50px] border-r border-[#E5E5E7]">幅</th>
+                <th className="w-[50px]">高さ</th>
                 <th className="w-[122px]">枠仕様</th>
                 <th className="w-[135px]">
                   <div className="flex items-center justify-center gap-1">
@@ -2545,19 +2570,27 @@ const App: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {order.doors.map((door, idx) => (
-                <DoorRow 
-                  key={door.id} 
-                  index={idx} 
-                  door={door} 
-                  updateDoor={updateDoor} 
-                  removeDoor={removeDoor} 
-                  initialSettings={initialSettings} 
-                  onShowHandleImage={() => setIsHandleModalOpen(true)}
-                  siteName={order.customerInfo.siteName}
-                  priceList={priceList}
-                />
-              ))}
+              {order.doors.map((door, idx) => {
+                const otherUsedWdNumbers = order.doors
+                  .map((d, dIdx) => ({ id: d.id, wd: d.wdNumber || `WD${dIdx + 1}` }))
+                  .filter(item => item.id !== door.id)
+                  .map(item => item.wd);
+                return (
+                  <DoorRow 
+                    key={door.id} 
+                    index={idx} 
+                    door={door} 
+                    updateDoor={updateDoor} 
+                    removeDoor={removeDoor} 
+                    initialSettings={initialSettings} 
+                    onShowHandleImage={() => setIsHandleModalOpen(true)}
+                    siteName={order.customerInfo.siteName}
+                    priceList={priceList}
+                    otherUsedWdNumbers={otherUsedWdNumbers}
+                    totalDoors={order.doors.length}
+                  />
+                );
+              })}
             </tbody>
           </table>
           <div className="p-4 bg-[#F5F5F7] border-t border-[#E5E5E7] flex justify-between items-center">

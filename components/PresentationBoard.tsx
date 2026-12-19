@@ -9,6 +9,11 @@ interface PresentationBoardProps {
   storageTypes: StorageTypeRecord[];
   handleMaster: HandleRecord[];
   baseboardMaster: BaseboardItem[];
+  initialSettings: {
+    defaultHeight: string;
+    defaultDoorColor: string;
+    defaultHandleColor: string;
+  };
   showPrices: boolean;
   setShowPrices: (show: boolean) => void;
   onClose: () => void;
@@ -23,6 +28,12 @@ const COLOR_MAP: Record<string, string> = {
   "プレシャスウォールナット(PW)": "#523a2d",
 };
 
+const HANDLE_COLOR_MAP: Record<string, string> = {
+  "セラミックホワイト": "#f5f5f5",
+  "マットブラック": "#1D1D1F",
+  "サテンニッケル": "#b8b5ad",
+};
+
 const COLOR_IMAGES: Record<string, string> = {
   "ピュアホワイト(WW)": "http://25663cc9bda9549d.main.jp/aistudio/door/WW.jpg",
   "ライトグレー(LG)": "http://25663cc9bda9549d.main.jp/aistudio/door/LG.jpg",
@@ -33,7 +44,7 @@ const COLOR_IMAGES: Record<string, string> = {
 };
 
 export const PresentationBoard: React.FC<PresentationBoardProps> = ({ 
-  order, priceList, storageTypes, handleMaster, baseboardMaster, showPrices, setShowPrices, onClose 
+  order, priceList, storageTypes, handleMaster, baseboardMaster, initialSettings, showPrices, setShowPrices, onClose 
 }) => {
   const handlePrint = () => {
     window.print();
@@ -67,7 +78,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
         @media print {
           @page {
             size: A3 landscape;
-            margin: 6mm 10mm;
+            margin: 5mm 10mm;
           }
           body {
             -webkit-print-color-adjust: exact;
@@ -76,11 +87,11 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
           }
         }
       `}</style>
-      <div className="pb-print-wrapper max-w-[1400px] mx-auto relative pb-24 print:pb-0 bg-white p-8 rounded-[32px] shadow-2xl border border-[#E5E5E7] print:bg-transparent print:p-0 print:shadow-none print:rounded-none print:border-none">
+      <div className="pb-print-wrapper max-w-[1400px] mx-auto relative pb-6 print:pb-0 bg-white p-6 rounded-[32px] shadow-2xl border border-[#E5E5E7] print:bg-transparent print:p-0 print:shadow-none print:rounded-none print:border-none">
         {/* A3 Presentation Sheet (Landscape) */}
           
           {/* Header Area */}
-          <div className="bg-[#1D1D1F] text-white p-4 mb-2 print:mb-4 flex justify-between items-center shrink-0 rounded-xl">
+          <div className="bg-[#1D1D1F] text-white p-3.5 mb-2 print:mb-2.5 flex justify-between items-center shrink-0 rounded-xl">
             <div>
               <h1 className="text-xl font-bold tracking-tight">KASHIWA PRESENTATION BOARD</h1>
               <p className="text-[#86868B] font-medium uppercase tracking-[0.2em] text-[8px]">Custom Door & Storage Solution</p>
@@ -92,8 +103,8 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
           </div>
 
           {/* Color Palette Summary */}
-          <div className="px-8 mb-2 print:mb-5 shrink-0">
-             <div className="bg-[#F5F5F7] border border-[#E5E5E7] rounded-2xl p-3 flex items-center justify-between">
+          <div className="px-8 mb-2 print:mb-2.5 shrink-0">
+             <div className="bg-[#F5F5F7] border border-[#E5E5E7] rounded-2xl p-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-4">
                    <div className="text-[10px] font-bold text-[#86868B] uppercase tracking-widest border-r border-[#E5E5E7] pr-4 mr-1">Color Palette</div>
                     <div className="flex flex-wrap gap-4 print:gap-x-5 print:gap-y-1.5">
@@ -114,7 +125,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
              </div>
           </div>
 
-          <div className="px-5 pb-2 flex-1">
+          <div className="px-5 pb-1 print:pb-0 flex-1">
             {/* 6x4 Grid Layout */}
             <div className="grid grid-cols-6 grid-rows-4 gap-2 print:gap-2 h-full print:h-auto">
               {(() => {
@@ -183,16 +194,26 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                         if (isLeft && master?.pbImageUrlL) pbUrl = master.pbImageUrlL;
                         else if (isRight && master?.pbImageUrlR) pbUrl = master.pbImageUrlR;
 
+                        const isDesignHighlighted = door.design !== "フラット";
+                        const isWidthHighlighted = door.width === "特寸";
+                        const isHeightHighlighted = door.height === "特寸" || door.height !== initialSettings.defaultHeight;
+                        const isDoorColorHighlighted = door.doorColor !== initialSettings.defaultDoorColor;
+                        const isFrameColorHighlighted = door.frameColor !== initialSettings.defaultDoorColor;
+                        const isHandleColorHighlighted = door.handleColor !== "J型取手" && !door.handleColor.includes(initialSettings.defaultHandleColor);
+
+                        const handleColorName = (door.handleColor || '').split('(')[0] || '-';
+                        const handleSwatchColor = HANDLE_COLOR_MAP[handleColorName];
+
                         return (
-                          <div key={`door-${door.id}`} className="bg-white rounded-xl overflow-hidden border border-[#E5E5E7] flex flex-col h-full min-h-[110px] print:min-h-[118px] transition-all hover:shadow-md">
+                          <div key={`door-${door.id}`} className="bg-white rounded-xl overflow-hidden border border-black flex flex-col h-full min-h-[126px] print:min-h-[136px] transition-all hover:shadow-md">
                             {/* Image Area */}
-                            <div className="h-16 bg-white p-1 relative flex items-center justify-center overflow-hidden border-b border-[#E5E5E7] print:h-[64px]">
+                            <div className="h-[84px] bg-white p-0.5 relative flex items-center justify-center overflow-hidden border-b border-black print:h-[82px]">
                               {pbUrl ? (
                                 <img src={pbUrl} alt={door.design} className="max-h-full max-w-full object-contain" referrerPolicy="no-referrer" />
                               ) : master?.imageUrl ? (
                                 <img src={master.imageUrl} alt={door.design} className="max-h-full max-w-full object-contain" referrerPolicy="no-referrer" />
                               ) : (
-                                <div className="text-[7px] print:text-[10px] text-[#86868B] text-center font-bold px-1 uppercase tracking-tight">
+                                <div className="text-[8px] print:text-[11px] text-black text-center font-bold px-1 uppercase tracking-tight">
                                   {door.design}<br/>IMAGE
                                 </div>
                               )}
@@ -200,12 +221,12 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                               {/* Option Labels */}
                               <div className="absolute bottom-1 right-1 flex flex-col items-end pointer-events-none">
                                 {door.isUndercut && (
-                                  <span className="text-red-500 font-bold text-[7px] print:text-[9px] leading-tight drop-shadow-sm tracking-tight text-right">
+                                  <span className="text-red-600 font-bold text-[8px] print:text-[10px] leading-tight drop-shadow-sm tracking-tight text-right">
                                     アンダーカット {door.undercutHeight || 0}㎜
                                   </span>
                                 )}
                                 {door.isFrameExtended && (
-                                  <span className="text-red-500 font-bold text-[7px] print:text-[9px] leading-tight drop-shadow-sm tracking-tight text-right">
+                                  <span className="text-red-600 font-bold text-[8px] print:text-[10px] leading-tight drop-shadow-sm tracking-tight text-right">
                                     {door.domaExtensionType === 'frame' ? `土間（枠伸長） ${door.frameExtensionHeight || 0}㎜` : 
                                      door.domaExtensionType === 'door' ? `土間（建具伸長） ${door.frameExtensionHeight || 0}㎜` :
                                      door.domaExtensionType === 'none' ? '土間納まり' : `枠伸長 ${door.frameExtensionHeight || 0}㎜`}
@@ -213,74 +234,95 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                 )}
                               </div>
 
-                              <div className="absolute top-1 left-1 bg-white/80 backdrop-blur-md px-1.5 py-0.5 rounded shadow-sm text-[8px] print:text-[10px] font-bold border border-[#E5E5E7] text-[#1D1D1F]">
-                                WD-{item.index! + 1}
+                              <div className="absolute top-1 left-1 bg-white/90 backdrop-blur-md px-1.5 py-0.5 rounded shadow-sm text-[9px] print:text-[11px] font-bold border border-black text-black">
+                                {door.wdNumber || `WD${item.index! + 1}`}
                               </div>
                             </div>
                             {/* Details */}
                             <div className="p-1.5 flex flex-col justify-between flex-1">
                               <div>
-                                <div className="text-[#0071E3] font-bold text-[7px] print:text-[9px] leading-none mb-0.5 tracking-tight uppercase">{door.roomName}</div>
-                                <div className="flex items-baseline justify-between gap-1 mb-0.5 overflow-hidden">
-                                  <h3 className={`font-bold text-[#1D1D1F] text-[9px] print:text-[11px] tracking-tight leading-tight whitespace-nowrap`}>
+                                <div className="text-[#0071E3] font-bold text-[8px] print:text-[10px] leading-none mb-0.5 tracking-tight uppercase">{door.roomName}</div>
+                                <div className="flex items-baseline mb-0.5 overflow-hidden">
+                                  <h3 className="min-w-[64px] print:min-w-[72px] shrink-0 pr-1 font-bold text-black text-[10px] print:text-[12px] tracking-tight leading-tight whitespace-nowrap">
                                     {door.type}
                                   </h3>
                                   {door.hangingSide && door.hangingSide !== 'なし' && (
-                                    <span className={`font-medium text-[#86868B] text-[7px] print:text-[9px] tracking-tight leading-tight whitespace-nowrap ml-1`}>
+                                    <span className="min-w-0 font-medium text-black text-[9px] print:text-[11px] tracking-tight leading-tight whitespace-nowrap truncate">
                                       {door.hangingSide}
                                     </span>
                                   )}
                                 </div>
-                                <p className="font-medium text-[#1D1D1F] text-[8px] print:text-[10px] leading-tight mb-1 tracking-tight">{door.design}</p>
-                                <div className="grid grid-cols-[38px_1fr] gap-y-0.5 text-[7px] print:text-[9px] font-medium text-[#86868B] tracking-tight">
-                                  <div className="whitespace-nowrap">サイズ</div>
-                                  <div className="text-right text-[#1D1D1F] font-bold">
-                                    {door.width === '特寸' ? (
-                                      <span className="text-red-500">特寸 {door.customWidth}</span>
-                                    ) : (
-                                      door.width
-                                    )}
-                                    ×
-                                    {door.height === '特寸' ? (
-                                      <span className="text-red-500">特寸 {door.customHeight}</span>
-                                    ) : (
-                                      door.height
-                                    )}
-                                  </div>
-                                  
-                                  <div className="whitespace-nowrap">扉カラー</div>
-                                  <div className="flex items-center justify-end gap-1 overflow-hidden">
-                                    <span className="text-[7px] print:text-[9px] font-bold text-[#1D1D1F] leading-tight truncate">{door.doorColor}</span>
-                                    <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/5 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white ring-1 ring-[#E5E5E7]">
-                                      {COLOR_IMAGES[door.doorColor] ? (
-                                        <img src={COLOR_IMAGES[door.doorColor]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                <div className="flex items-center mb-1 overflow-hidden">
+                                  <div className="basis-[64px] print:basis-[72px] min-w-0 shrink grow-0" />
+                                  <p className={`grow shrink-0 basis-auto max-w-full whitespace-nowrap truncate text-[9px] print:text-[11px] leading-tight tracking-tight ${isDesignHighlighted ? 'text-red-600 font-bold' : 'text-black font-medium'}`}>
+                                    {door.design}
+                                  </p>
+                                </div>
+                                <div className="flex flex-col gap-y-0.5 text-[8px] print:text-[10px] font-medium text-black tracking-tight">
+                                  <div className="flex items-center overflow-hidden">
+                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">サイズ</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] text-left text-black font-bold text-[10px] print:text-[12px] leading-tight whitespace-nowrap truncate">
+                                      {door.width === '特寸' ? (
+                                        <span className="text-red-600 font-bold">特寸 {door.customWidth}</span>
                                       ) : (
-                                        <div className="w-full h-full" style={{ backgroundColor: COLOR_MAP[door.doorColor] || '#555' }}></div>
+                                        <span className={isWidthHighlighted ? 'text-red-600 font-bold' : 'text-black'}>{door.width}</span>
+                                      )}
+                                      ×
+                                      {door.height === '特寸' ? (
+                                        <span className="text-red-600 font-bold">特寸 {door.customHeight}</span>
+                                      ) : (
+                                        <span className={isHeightHighlighted ? 'text-red-600 font-bold' : 'text-black'}>{door.height}</span>
                                       )}
                                     </div>
                                   </div>
+                                  
+                                  <div className="flex items-center overflow-hidden">
+                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">扉カラー</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] flex items-center justify-between gap-1 overflow-hidden">
+                                      <span className={`text-[9px] print:text-[11px] font-bold leading-tight whitespace-nowrap truncate ${isDoorColorHighlighted ? 'text-red-600' : 'text-black'}`}>{door.doorColor}</span>
+                                      <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white">
+                                        {COLOR_IMAGES[door.doorColor] ? (
+                                          <img src={COLOR_IMAGES[door.doorColor]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                        ) : (
+                                          <div className="w-full h-full" style={{ backgroundColor: COLOR_MAP[door.doorColor] || '#555' }}></div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
 
-                                  <div className="whitespace-nowrap">枠カラー</div>
-                                  <div className="flex items-center justify-end gap-1 overflow-hidden">
-                                    <span className="text-[7px] print:text-[9px] font-bold text-[#1D1D1F] leading-tight truncate">{door.frameColor}</span>
-                                    <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/5 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white ring-1 ring-[#E5E5E7]">
-                                      {COLOR_IMAGES[door.frameColor] ? (
-                                        <img src={COLOR_IMAGES[door.frameColor]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                                      ) : (
-                                        <div className="w-full h-full" style={{ backgroundColor: COLOR_MAP[door.frameColor] || '#555' }}></div>
+                                  <div className="flex items-center overflow-hidden">
+                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">枠カラー</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] flex items-center justify-between gap-1 overflow-hidden">
+                                      <span className={`text-[9px] print:text-[11px] font-bold leading-tight whitespace-nowrap truncate ${isFrameColorHighlighted ? 'text-red-600' : 'text-black'}`}>{door.frameColor}</span>
+                                      <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white">
+                                        {COLOR_IMAGES[door.frameColor] ? (
+                                          <img src={COLOR_IMAGES[door.frameColor]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                                        ) : (
+                                          <div className="w-full h-full" style={{ backgroundColor: COLOR_MAP[door.frameColor] || '#555' }}></div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center overflow-hidden">
+                                    <div className="basis-[64px] print:basis-[72px] min-w-[36px] print:min-w-[44px] shrink grow-0 whitespace-nowrap pr-1">ハンドル</div>
+                                    <div className="grow shrink-0 basis-auto max-w-[calc(100%-36px)] print:max-w-[calc(100%-44px)] flex items-center justify-between gap-1 overflow-hidden">
+                                      <span className={`text-[9px] print:text-[11px] font-bold leading-tight whitespace-nowrap truncate ${isHandleColorHighlighted ? 'text-red-600' : 'text-black'}`}>{handleColorName}</span>
+                                      {handleSwatchColor && (
+                                        <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0" style={{ backgroundColor: handleSwatchColor }}></div>
                                       )}
                                     </div>
                                   </div>
                                 </div>
                                 {door.remarks && (
-                                  <p className="text-[7px] print:text-[9px] font-medium text-red-500 leading-tight mt-1 border-t border-[#E5E5E7] pt-1">
+                                  <p className="text-[8px] print:text-[10px] font-bold text-red-600 leading-tight mt-1 border-t border-black pt-1">
                                     {door.remarks}
                                   </p>
                                 )}
                               </div>
                               {showPrices && (
-                                <div className="pt-1 mt-1 border-t border-[#E5E5E7] text-right">
-                                  <span className="font-bold text-[#1D1D1F] text-[9px] print:text-[11px]">¥{door.price.toLocaleString()}</span>
+                                <div className="pt-1 mt-1 border-t border-black text-right">
+                                  <span className="font-bold text-black text-[10px] print:text-[12px]">¥{door.price.toLocaleString()}</span>
                                 </div>
                               )}
                             </div>
@@ -291,27 +333,27 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                         const storageMaster = storageTypes.find(s => s.id === storage.type);
                         const imgUrl = storageMaster?.pbImageUrl || storageMaster?.imageUrl;
                         return (
-                          <div key="storage-item" className="bg-white rounded-xl overflow-hidden border border-[#E5E5E7] flex flex-col h-full min-h-[110px] print:min-h-[118px] transition-all hover:shadow-md">
-                            <div className="h-16 bg-white p-1 relative flex items-center justify-center border-b border-[#E5E5E7] print:h-[64px]">
+                          <div key="storage-item" className="bg-white rounded-xl overflow-hidden border border-black flex flex-col h-full min-h-[126px] print:min-h-[136px] transition-all hover:shadow-md">
+                            <div className="h-[84px] bg-white p-0.5 relative flex items-center justify-center border-b border-black print:h-[82px]">
                               {imgUrl ? (
                                 <img src={imgUrl} className="max-h-full max-w-full object-contain" referrerPolicy="no-referrer" alt={storage.type} />
                               ) : (
-                                <div className="text-[7px] print:text-[10px] text-[#86868B] font-bold uppercase tracking-tight">STORAGE</div>
+                                <div className="text-[8px] print:text-[11px] text-black font-bold uppercase tracking-tight">STORAGE</div>
                               )}
-                              <div className="absolute top-1 left-1 bg-[#1D1D1F] text-white px-1.5 py-0.5 rounded shadow-sm text-[8px] print:text-[10px] font-bold">
+                              <div className="absolute top-1 left-1 bg-black text-white px-1.5 py-0.5 rounded shadow-sm text-[9px] print:text-[11px] font-bold">
                                 ST-1
                               </div>
                             </div>
                               {/* Details */}
                               <div className="p-1.5 flex flex-col justify-between flex-1">
                                 <div>
-                                  <div className="text-[#0071E3] font-bold text-[7px] print:text-[9px] leading-none mb-0.5 uppercase tracking-tight">玄関収納</div>
-                                  <h3 className="font-bold text-[#1D1D1F] text-[9px] print:text-[11px] leading-tight">{storage.type}</h3>
-                                  <div className="flex items-center justify-between mt-1 text-[7px] print:text-[9px] font-medium text-[#86868B]">
+                                  <div className="text-[#0071E3] font-bold text-[8px] print:text-[10px] leading-none mb-0.5 uppercase tracking-tight">玄関収納</div>
+                                  <h3 className="font-bold text-black text-[10px] print:text-[12px] leading-tight">{storage.type}</h3>
+                                  <div className="flex items-center justify-between mt-1 text-[8px] print:text-[10px] font-medium text-black">
                                     <div>{storage.size} / {storage.filler}</div>
                                     <div className="flex items-center gap-1">
-                                      <span className="font-bold text-[#1D1D1F] leading-tight">{storage.color}</span>
-                                      <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/5 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white ring-1 ring-[#E5E5E7]">
+                                      <span className="font-bold text-black leading-tight">{storage.color}</span>
+                                      <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white">
                                         {COLOR_IMAGES[storage.color] ? (
                                           <img src={COLOR_IMAGES[storage.color]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                         ) : (
@@ -322,8 +364,8 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                   </div>
                                 </div>
                                 {showPrices && (
-                                  <div className="pt-1 mt-1 border-t border-[#E5E5E7] text-right">
-                                    <span className="font-bold text-[#1D1D1F] text-[9px] print:text-[11px]">¥{storage.basePrice.toLocaleString()}</span>
+                                  <div className="pt-1 mt-1 border-t border-black text-right">
+                                    <span className="font-bold text-black text-[10px] print:text-[12px]">¥{storage.basePrice.toLocaleString()}</span>
                                   </div>
                                 )}
                               </div>
@@ -333,26 +375,26 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                         const baseboard = item.data as any;
                         const record = baseboardMaster.find(b => b.product === baseboard.product);
                         return (
-                          <div key={`baseboard-${idx}`} className="bg-white rounded-xl overflow-hidden border border-[#E5E5E7] flex flex-col h-full min-h-[110px] print:min-h-[118px] transition-all hover:shadow-md">
-                            <div className="h-16 bg-white p-1 relative flex items-center justify-center border-b border-[#E5E5E7] print:h-[64px]">
+                          <div key={`baseboard-${idx}`} className="bg-white rounded-xl overflow-hidden border border-black flex flex-col h-full min-h-[126px] print:min-h-[136px] transition-all hover:shadow-md">
+                            <div className="h-[84px] bg-white p-0.5 relative flex items-center justify-center border-b border-black print:h-[82px]">
                               {record?.pbImageUrl ? (
                                 <img src={record.pbImageUrl} className="max-h-full max-w-full object-contain" />
                               ) : COLOR_IMAGES[baseboard.color] ? (
                                 <img src={COLOR_IMAGES[baseboard.color]} className="max-h-full max-w-full object-contain" referrerPolicy="no-referrer" />
                               ) : (
-                                <div className="w-7 h-7 rounded-full border border-[#E5E5E7] shadow-inner" style={{ backgroundColor: COLOR_MAP[baseboard.color] || '#666' }}></div>
+                                <div className="w-7 h-7 rounded-full border border-black shadow-inner" style={{ backgroundColor: COLOR_MAP[baseboard.color] || '#666' }}></div>
                               )}
-                              <div className="absolute top-1 left-1 bg-[#1D1D1F] text-white px-1.5 py-0.5 rounded shadow-sm text-[8px] print:text-[10px] font-bold">
+                              <div className="absolute top-1 left-1 bg-black text-white px-1.5 py-0.5 rounded shadow-sm text-[9px] print:text-[11px] font-bold">
                                 BB
                               </div>
                             </div>
                             <div className="p-1.5 flex flex-col justify-between flex-1">
                               <div>
-                                <h3 className="font-bold text-[#1D1D1F] text-[9px] print:text-[11px] leading-tight mb-1">{baseboard.product}</h3>
-                                <div className="text-[7px] print:text-[9px] font-medium text-[#86868B] flex items-center justify-between">
+                                <h3 className="font-bold text-black text-[10px] print:text-[12px] leading-tight mb-1">{baseboard.product}</h3>
+                                <div className="text-[8px] print:text-[10px] font-medium text-black flex items-center justify-between">
                                   <span className="flex items-center gap-1">
-                                    <span className="leading-tight font-bold text-[#1D1D1F]">{baseboard.color}</span>
-                                    <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/5 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white ring-1 ring-[#E5E5E7]">
+                                    <span className="leading-tight font-bold text-black">{baseboard.color}</span>
+                                    <div className="w-2.5 h-2.5 print:w-3 print:h-3 rounded-full border border-black/40 shadow-sm shrink-0 overflow-hidden flex items-center justify-center bg-white">
                                       {COLOR_IMAGES[baseboard.color] ? (
                                         <img src={COLOR_IMAGES[baseboard.color]} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                       ) : (
@@ -363,9 +405,9 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                                 </div>
                               </div>
                               <div className="mt-1 flex justify-between items-end">
-                                 <div className="text-[8px] print:text-[10px] font-bold text-[#86868B]">×{baseboard.quantity}</div>
+                                 <div className="text-[9px] print:text-[11px] font-bold text-black">×{baseboard.quantity}</div>
                                  {showPrices && (
-                                   <span className="font-bold text-[#1D1D1F] text-[9px] print:text-[11px]">¥{(baseboard.unitPrice * baseboard.quantity).toLocaleString()}</span>
+                                   <span className="font-bold text-black text-[10px] print:text-[12px]">¥{(baseboard.unitPrice * baseboard.quantity).toLocaleString()}</span>
                                  )}
                               </div>
                             </div>
@@ -397,21 +439,21 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                         const shortLabel = handleLabel === "レバーハンドル" ? "ハンドル" : handleLabel;
 
                         return (
-                          <div key={`handle-${idx}`} className="bg-white rounded-xl overflow-hidden border border-[#E5E5E7] flex flex-col h-full min-h-[110px] print:min-h-[118px] transition-all hover:shadow-md">
-                            <div className="h-16 bg-white p-1 relative flex items-center justify-center border-b border-[#E5E5E7] print:h-[64px]">
+                          <div key={`handle-${idx}`} className="bg-white rounded-xl overflow-hidden border border-black flex flex-col h-full min-h-[126px] print:min-h-[136px] transition-all hover:shadow-md">
+                            <div className="h-[84px] bg-white p-0.5 relative flex items-center justify-center border-b border-black print:h-[82px]">
                               {record?.pbImageUrl ? (
                                 <img src={record.pbImageUrl} className="max-h-full max-w-full object-contain" />
                               ) : (
-                                <div className="text-[7px] print:text-[10px] text-[#86868B] font-bold uppercase tracking-tight">HANDLE</div>
+                                <div className="text-[8px] print:text-[11px] text-black font-bold uppercase tracking-tight">HANDLE</div>
                               )}
-                              <div className="absolute top-1 left-1 bg-[#1D1D1F] text-white px-1.5 py-0.5 rounded shadow-sm text-[8px] print:text-[10px] font-bold">
+                              <div className="absolute top-1 left-1 bg-black text-white px-1.5 py-0.5 rounded shadow-sm text-[9px] print:text-[11px] font-bold">
                                 HD
                               </div>
                             </div>
                             <div className="p-1.5 flex flex-col justify-between flex-1">
                               <div>
-                                <div className="text-[#0071E3] font-bold text-[7px] print:text-[9px] leading-none mb-0.5 uppercase tracking-tight">{shortLabel}</div>
-                                <h3 className="font-bold text-[#1D1D1F] text-[8px] print:text-[10px] leading-tight truncate">{handleName}</h3>
+                                <div className="text-[#0071E3] font-bold text-[8px] print:text-[10px] leading-none mb-0.5 uppercase tracking-tight">{shortLabel}</div>
+                                <h3 className="font-bold text-black text-[9px] print:text-[11px] leading-tight truncate">{handleName}</h3>
                               </div>
                             </div>
                           </div>
@@ -420,7 +462,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
                     })}
                     {/* Fill remaining slots to make exactly 24 slots (4 rows) */}
                     {Array.from({ length: Math.max(0, 24 - items.length) }).map((_, i) => (
-                      <div key={`empty-${i}`} className="bg-[#F5F5F7]/30 print:bg-transparent rounded-xl border border-dashed border-[#E5E5E7] min-h-[110px] print:min-h-[118px]"></div>
+                      <div key={`empty-${i}`} className="bg-[#F5F5F7]/30 print:bg-transparent rounded-xl border border-dashed border-black min-h-[126px] print:min-h-[136px]"></div>
                     ))}
                   </>
                 );
@@ -428,7 +470,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
             </div>
 
             {/* Footer Area */}
-            <div className={`mt-2 pt-2 border-t border-[#1D1D1F] flex justify-between items-start`}>
+            <div className={`mt-2 pt-1.5 border-t border-[#1D1D1F] flex justify-between items-start`}>
               <div className="flex gap-12">
                 <div>
                    <p className="font-bold text-[#1D1D1F] text-lg">{order.customerInfo.company}</p>
