@@ -78,7 +78,7 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
         @media print {
           @page {
             size: A3 landscape;
-            margin: 24mm 10mm 5mm 10mm;
+            margin: 5mm 10mm;
           }
           html, body {
             margin: 0 !important;
@@ -88,6 +88,9 @@ export const PresentationBoard: React.FC<PresentationBoardProps> = ({
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
             background-color: white !important;
+          }
+          .pb-print-wrapper {
+            padding-top: 20mm !important;
           }
         }
       `}</style>
